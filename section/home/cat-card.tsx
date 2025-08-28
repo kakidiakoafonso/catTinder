@@ -25,7 +25,12 @@ export function CatCard({
 }: CatCardProps) {
   return (
     <View style={styles.container}>
-      <ImageBackground style={styles.image} source={{ uri: imageUri }}>
+      <ImageBackground
+        style={styles.image}
+        source={{ uri: imageUri }}
+        resizeMethod="auto"
+        resizeMode="cover"
+      >
         <View style={styles.detail}>
           <View style={styles.nameAgeContainer}>
             <Text style={styles.nameAge}>{name}</Text>

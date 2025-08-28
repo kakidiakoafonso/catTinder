@@ -29,7 +29,7 @@ export function CustomTabBar({
           options.tabBarIcon &&
           options.tabBarIcon({
             focused: isFocused,
-            color: isFocused ? "#007AFF" : "#999",
+            color: isFocused ? "#EC537E" : "#434141",
             size: 22,
           });
 

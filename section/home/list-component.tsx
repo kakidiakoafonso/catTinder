@@ -1,45 +1,91 @@
-import React, { useRef } from "react";
-import Swiper from "react-native-deck-swiper";
+import { Cat, useCats, useVoteCat } from "@/hooks";
+import React, { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { CatCard } from "./cat-card";
-
-const uri =
-  "https://images.unsplash.com/photo-1602418013963-c1f017b3bb63?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGJlYXV0aWZ1bCUyMGNhdHxlbnwwfHwwfHx8MA%3D%3D";
+import { SwipepComponent, SwipeRef } from "./swiper-component";
 
 export function CatList() {
-  const swiperRef = useRef<Swiper<any>>(null);
+  const { isLoading, isError, data } = useCats();
+  const { mutate: vote } = useVoteCat();
+  const [cats, setCats] = useState<Cat[]>([]);
+  const swipeRef = useRef<SwipeRef>(null);
 
-  const cards = [
-    { id: 1, text: "Gato 1" },
-    { id: 2, text: "Gato 2" },
-    { id: 3, text: "Gato 3" },
-    { id: 4, text: "Gato 3" },
-    { id: 5, text: "Gato 3" },
-    { id: 6, text: "Gato 3" },
-    { id: 7, text: "Gato 3" },
-    { id: 8, text: "Gato 3" },
-    { id: 9, text: "Gato 3" },
-    { id: 10, text: "Gato 3" },
-    { id: 11, text: "Gato 3" },
-    { id: 12, text: "Gato 3" },
-  ];
+  useEffect(() => {
+    if (data) {
+      setCats(data);
+    }
+  }, [data]);
+
+  if (isLoading) return <ActivityIndicator size="large" />;
+  if (isError) return <Text>Error on loading cats</Text>;
+
+  const onSwipeLeft = () => {
+    setCats((prev) => prev.slice(1));
+  };
+
+  const onSwipeRight = (image_id: string) => {
+    setCats((prev) => prev.slice(1));
+    vote({ image_id, value: 1 });
+  };
+
+  if (cats.length === 0)
+    return (
+      <View style={styles.container}>
+        <Text style={{ fontSize: 35 }}>No more cats </Text>;
+      </View>
+    );
 
   return (
-    <Swiper
-      ref={swiperRef}
-      cards={cards}
-      verticalSwipe={false}
-      horizontalSwipe={true}
-      renderCard={(card) => (
-        <CatCard
-          name="Nome"
-          age={2}
-          country="Angola"
-          imageUri={uri}
-          onSwipeLeft={() => swiperRef.current?.swipeLeft()}
-          onSwipeRight={() => swiperRef.current?.swipeRight()}
-        />
-      )}
-      stackSize={3}
-    />
+    <View style={styles.container}>
+      {cats.map((cat, index) => (
+        <View
+          key={cat.id}
+          style={[
+            styles.card,
+            {
+              zIndex: cats.length - index,
+            },
+          ]}
+        >
+          <SwipepComponent
+            ref={swipeRef}
+            onSwipeLeft={onSwipeLeft}
+            onSwipeRight={() => onSwipeRight(cat.id)}
+          >
+            <CatCard
+              name="Abyssinian"
+              age={4}
+              country="Egypt"
+              imageUri={cat.url}
+              onSwipeLeft={() => {
+                // swipeRef.current?.swipeLeft();
+                onSwipeLeft();
+              }}
+              onSwipeRight={() => {
+                // swipeRef.current?.swipeRight();
+                onSwipeRight(cat.id);
+              }}
+            />
+          </SwipepComponent>
+        </View>
+      ))}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    width: 400,
+    height: 600,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  card: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "absolute",
+    inset: 0,
+  },
+});

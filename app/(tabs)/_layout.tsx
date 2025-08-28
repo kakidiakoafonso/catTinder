@@ -7,8 +7,6 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#EC537E",
-        tabBarInactiveTintColor: "#434141",
       }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
